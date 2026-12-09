@@ -5,6 +5,7 @@ Répartition stratifiée par catégorie de déchets : 70 % train / 20 % test / 1
 Lit les images de <DATA_DIR>/deduplicated/<classe> (produit par data_cleaning.py)
 et crée <DATA_DIR>/train/<classe>, <DATA_DIR>/test/<classe> et <DATA_DIR>/valid/<classe>.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,9 +17,12 @@ import pandas as pd
 from data_cleaning import CLASSES, DATA_DIR, DEDUP_DIR
 
 SEED = 42
-TRAIN_FRAC = 0.7            # 70 % du total
-TEST_FRAC_OF_REST = 2 / 3   # 2/3 des 30 % restants = 20 % du total (le reste = 10 % valid)
+TRAIN_FRAC = 0.7  # 70 % du total
+TEST_FRAC_OF_REST = (
+    2 / 3
+)  # 2/3 des 30 % restants = 20 % du total (le reste = 10 % valid)
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
 
 # --------------------------------------------------------------------------- #
 # 1. Séparation
@@ -42,23 +46,29 @@ def split_dataset(
             print(f"[WARN] Le dossier {category_path} n'existe pas, catégorie ignorée.")
             continue
 
-        df_category = pd.DataFrame({
-            "category": category,
-            "image_name": sorted(
-                p.name for p in category_path.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
-            ),
-        })
+        df_category = pd.DataFrame(
+            {
+                "category": category,
+                "image_name": sorted(
+                    p.name
+                    for p in category_path.iterdir()
+                    if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+                ),
+            }
+        )
 
         train = df_category.sample(frac=TRAIN_FRAC, random_state=seed)
         rest = df_category.drop(train.index)
         test = rest.sample(frac=TEST_FRAC_OF_REST, random_state=seed)
         valid = rest.drop(test.index)
 
-        parts.extend([
-            train.assign(split="train"),
-            test.assign(split="test"),
-            valid.assign(split="valid"),
-        ])
+        parts.extend(
+            [
+                train.assign(split="train"),
+                test.assign(split="test"),
+                valid.assign(split="valid"),
+            ]
+        )
 
         if not parts:
             raise ValueError("Aucune image trouvée pour effectuer le découpage.")
@@ -73,11 +83,14 @@ def check_distribution(df_splits: pd.DataFrame, classes: list[str] = CLASSES) ->
     """Affiche, pour chaque ensemble, la part de chaque catégorie (en %)."""
     for split in ["train", "test", "valid"]:
         df_split = df_splits[df_splits.split == split]
-        print(f"\nRépartition par catégorie dans l'ensemble {split} ({len(df_split)} images) :")
+        print(
+            f"\nRépartition par catégorie dans l'ensemble {split} ({len(df_split)} images) :"
+        )
         for category in classes:
             count = (df_split.category == category).sum()
             pct = round(count / len(df_split) * 100, 2) if len(df_split) else 0.0
             print(f"  {category}: {pct}%")
+
 
 # --------------------------------------------------------------------------- #
 # 3. Copie dans train / test / valid, avec sous-dossiers par catégorie
@@ -94,7 +107,9 @@ def copy_splits(
             target = output_dir / split / category
             target.mkdir(parents=True, exist_ok=True)
 
-            df_target = df_splits[(df_splits.split == split) & (df_splits.category == category)]
+            df_target = df_splits[
+                (df_splits.split == split) & (df_splits.category == category)
+            ]
             for img_name in df_target.image_name:
                 shutil.copy2(source_dir / category / img_name, target / img_name)
 
@@ -113,8 +128,11 @@ def remove_source_dir(source_dir: Path = DEDUP_DIR) -> None:
 # --------------------------------------------------------------------------- #
 def main() -> None:
     parser = argparse.ArgumentParser(description="Séparation train / test / valid.")
-    parser.add_argument("--remove-source", action="store_true",
-                        help="Supprime le dossier 'deduplicated' après la copie.")
+    parser.add_argument(
+        "--remove-source",
+        action="store_true",
+        help="Supprime le dossier 'deduplicated' après la copie.",
+    )
     args = parser.parse_args()
 
     if not DEDUP_DIR.exists():

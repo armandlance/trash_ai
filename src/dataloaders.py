@@ -1,12 +1,12 @@
 # 1. Imports
-from torch.utils.data import DataLoader
-
-from dataset import WasteDataset, CLASS_TO_IDX
-from transform import train_pipeline, valid_pipeline, test_pipeline
-
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
+from torch.utils.data import DataLoader
+
+from dataset import CLASS_TO_IDX, WasteDataset
+from transform import test_pipeline, train_pipeline, valid_pipeline
 
 load_dotenv()
 
@@ -19,17 +19,20 @@ NUM_WORKERS = 0
 
 
 # 3. Récupérer les chemins et labels
-train_dir, valid_dir, test_dir = DATA_DIR / 'train', DATA_DIR / 'valid', DATA_DIR / 'test'
+train_dir, valid_dir, test_dir = (
+    DATA_DIR / "train",
+    DATA_DIR / "valid",
+    DATA_DIR / "test",
+)
 train_paths, valid_paths, test_paths = [], [], []
 train_labels, valid_labels, test_labels = [], [], []
 
 for category in CLASS_TO_IDX.keys():
-
-    folder_train  = train_dir / category
+    folder_train = train_dir / category
     image_label = CLASS_TO_IDX[category]
 
     if folder_train.exists():
-        for image_path in folder_train.iterdir() :
+        for image_path in folder_train.iterdir():
             train_paths.append(image_path)
             train_labels.append(image_label)
 
@@ -47,7 +50,7 @@ for category in CLASS_TO_IDX.keys():
             test_paths.append(image_path)
             test_labels.append(image_label)
 
-    
+
 # 4. Créer les instances WasteDataset
 train_dataset = WasteDataset(train_paths, train_labels, train_pipeline)
 valid_dataset = WasteDataset(valid_paths, valid_labels, valid_pipeline)
@@ -57,24 +60,15 @@ test_dataset = WasteDataset(test_paths, test_labels, test_pipeline)
 # 5. Créer les DataLoaders
 
 train_loader = DataLoader(
-    train_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=True,
-    num_workers=NUM_WORKERS
+    train_dataset, batch_size=BATCH_SIZE, shuffle=True, num_workers=NUM_WORKERS
 )
 
 valid_loader = DataLoader(
-    valid_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=False,
-    num_workers=NUM_WORKERS
+    valid_dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS
 )
 
 test_loader = DataLoader(
-    test_dataset,
-    batch_size=BATCH_SIZE,
-    shuffle=False,
-    num_workers=NUM_WORKERS
+    test_dataset, batch_size=BATCH_SIZE, shuffle=False, num_workers=NUM_WORKERS
 )
 
 from collections import Counter

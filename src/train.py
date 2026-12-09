@@ -1,11 +1,10 @@
-
 # 1. Imports
 import torch
-import torch.nn as nn
+from torch import nn
 
 import dataloaders
-from dataloaders import train_loader, valid_loader
 import mobilenetV3
+from dataloaders import train_loader, valid_loader
 
 print("Fichier dataloaders utilisé :", dataloaders.__file__)
 print("Batch size réel :", dataloaders.train_loader.batch_size)
@@ -23,8 +22,7 @@ modele = modele.to(device)
 loss_function = nn.CrossEntropyLoss()
 
 optimizer = torch.optim.Adam(
-    filter(lambda p: p.requires_grad, modele.parameters()),
-    lr=LEARNING_RATE
+    filter(lambda p: p.requires_grad, modele.parameters()), lr=LEARNING_RATE
 )
 
 print("Device utilisé :", device)
@@ -38,9 +36,8 @@ print("Shape images :", images.shape)
 print("Shape labels :", labels.shape)
 print("Labels présents :", torch.unique(labels))
 
-#Apprentissage du modèle
+# Apprentissage du modèle
 for epoch in range(EPOCHS):
-
     modele.train()
     modele.features.eval()
     run_loss = 0.0
@@ -48,7 +45,6 @@ for epoch in range(EPOCHS):
     nb_correct_prediction = 0
 
     for images, labels in train_loader:
-
         images = images.to(device)
         labels = labels.to(device)
 
@@ -57,7 +53,7 @@ for epoch in range(EPOCHS):
         prediction = modele(images)
         predict_category = torch.argmax(prediction, dim=1)
 
-        correct = (predict_category == labels)
+        correct = predict_category == labels
         nb_correct_prediction += correct.sum().item()
 
         loss = loss_function(prediction, labels)
@@ -68,22 +64,17 @@ for epoch in range(EPOCHS):
         run_loss += loss.item()
 
     print(f"-------------------------ECHOS : {epoch + 1}-------------------------")
-    print('-------------------------TRAINING-------------------------')
+    print("-------------------------TRAINING-------------------------")
     print(f"Loss Train: {run_loss / len(train_loader):.4f}")
     print(f"Accuracy : {nb_correct_prediction / len(train_loader.dataset) * 100:.2f}%")
 
-
-
-
-
-#Validation du modèle
+    # Validation du modèle
     modele.eval()
 
     valid_loss = 0.0
     valid_nb_correct_prediction = 0
 
     with torch.no_grad():
-
         for images, labels in valid_loader:
             images = images.to(device)
             labels = labels.to(device)
@@ -91,7 +82,7 @@ for epoch in range(EPOCHS):
             prediction = modele(images)
             predict_category = torch.argmax(prediction, dim=1)
 
-            correct = (predict_category == labels)
+            correct = predict_category == labels
             valid_nb_correct_prediction += correct.sum().item()
 
             loss = loss_function(prediction, labels)
@@ -101,12 +92,11 @@ for epoch in range(EPOCHS):
         if mean_valid_loss < best_valid_loss:
             best_valid_loss = mean_valid_loss
 
-            torch.save(
-                modele.state_dict(),
-                'models/best_model.pth'
-            )
-            print('Meilleur modèle sauvegardé dans le dossier models')
+            torch.save(modele.state_dict(), "models/best_model.pth")
+            print("Meilleur modèle sauvegardé dans le dossier models")
 
-    print('-------------------------VALIDATION-------------------------')
+    print("-------------------------VALIDATION-------------------------")
     print(f"Loss Validation : {mean_valid_loss:.4f}")
-    print(f"Accuracy : {valid_nb_correct_prediction / len(valid_loader.dataset) * 100:.2f}%")
+    print(
+        f"Accuracy : {valid_nb_correct_prediction / len(valid_loader.dataset) * 100:.2f}%"
+    )

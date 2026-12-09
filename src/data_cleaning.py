@@ -8,6 +8,7 @@ Nettoyage du dataset d'images de déchets (issu de 2_Data_Processing.ipynb).
 
 Les chemins sont lus depuis le fichier .env (DATA_PATH, DATA_DIR).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -19,7 +20,6 @@ from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
 from PIL import Image, UnidentifiedImageError
-
 
 # --------------------------------------------------------------------------- #
 # Configuration
@@ -84,15 +84,19 @@ def filter_corrupted_images(
 
         print(f"Images valides dans {category_dir} : {n_valid}")
 
-    print(f"Images valides copiées : {n_valid_total} "
-          f"({n_corrupted_total} corrompue(s) ignorée(s))")
+    print(
+        f"Images valides copiées : {n_valid_total} "
+        f"({n_corrupted_total} corrompue(s) ignorée(s))"
+    )
     return n_valid_total
+
 
 def remove_clean_dir(clean_dir: Path = CLEAN_DIR) -> None:
     """Supprime le dossier intermédiaire `cleaned` une fois la déduplication terminée."""
     if clean_dir.exists() and clean_dir.is_dir():
         shutil.rmtree(clean_dir)
         print(f"Dossier intermédiaire supprimé : {clean_dir}")
+
 
 # --------------------------------------------------------------------------- #
 # 2. Doublons
@@ -127,11 +131,13 @@ def deduplicate_images(
         for img_path in sorted(category_path.iterdir()):
             if not img_path.is_file():
                 continue
-            records.append({
-                "category": category,
-                "image_name": img_path.name,
-                "hash": image_hash(img_path),
-            })
+            records.append(
+                {
+                    "category": category,
+                    "image_name": img_path.name,
+                    "hash": image_hash(img_path),
+                }
+            )
 
     df = pd.DataFrame(records, columns=["category", "image_name", "hash"])
 
@@ -145,8 +151,10 @@ def deduplicate_images(
         print(f"{len(df_duplicates)} doublon(s) identifié(s) et ignoré(s) :")
         for row in df_duplicates.itertuples():
             kept = kept_by_hash.loc[row.hash]
-            print(f"  - {row.category}/{row.image_name}  "
-                  f"(identique à {kept.category}/{kept.image_name})")
+            print(
+                f"  - {row.category}/{row.image_name}  "
+                f"(identique à {kept.category}/{kept.image_name})"
+            )
 
     # 3) Copie des images uniques en conservant les sous-dossiers par catégorie
     for category in classes:
@@ -161,6 +169,7 @@ def deduplicate_images(
 
     print(f"Images uniques copiées dans '{dedup_dir}' : {len(df_unique)}")
     return len(df_unique)
+
 
 # --------------------------------------------------------------------------- #
 # 3. Tailles et modes couleur
@@ -192,13 +201,15 @@ def check_and_normalize_images(
                 continue
 
             with Image.open(img_path) as img:
-                records.append({
-                    "category": category,
-                    "image_name": img_path.name,
-                    "width": img.size[0],
-                    "height": img.size[1],
-                    "mode": img.mode,
-                })
+                records.append(
+                    {
+                        "category": category,
+                        "image_name": img_path.name,
+                        "width": img.size[0],
+                        "height": img.size[1],
+                        "mode": img.mode,
+                    }
+                )
 
                 out, changed = img, False
                 if force_rgb and img.mode != "RGB":
@@ -213,7 +224,9 @@ def check_and_normalize_images(
         if n_modified:
             print(f"Images modifiées dans {category_path} : {n_modified}")
 
-    df = pd.DataFrame(records, columns=["category", "image_name", "width", "height", "mode"])
+    df = pd.DataFrame(
+        records, columns=["category", "image_name", "width", "height", "mode"]
+    )
 
     print("\nDistribution des tailles (largeur, hauteur) :")
     sizes = df.groupby(["width", "height"]).size().sort_values(ascending=False)
@@ -227,7 +240,10 @@ def check_and_normalize_images(
     print("Nombre de tailles / modes différents par catégorie :")
     summary = df.groupby("category").agg(
         n_images=("image_name", "size"),
-        n_sizes=("width", lambda s: df.loc[s.index, ["width", "height"]].drop_duplicates().shape[0]),
+        n_sizes=(
+            "width",
+            lambda s: df.loc[s.index, ["width", "height"]].drop_duplicates().shape[0],
+        ),
         n_modes=("mode", "nunique"),
     )
     print(summary.reindex([c for c in classes if c in summary.index]).to_string())
@@ -245,16 +261,25 @@ def check_and_normalize_images(
 # --------------------------------------------------------------------------- #
 def main() -> None:
     parser = argparse.ArgumentParser(description="Nettoyage du dataset d'images.")
-    parser.add_argument("--resize", nargs=2, type=int, metavar=("W", "H"),
-                        help="Redimensionne les images (ex. --resize 224 224).")
-    parser.add_argument("--force-rgb", action="store_true",
-                        help="Convertit toutes les images en RGB.")
-    parser.add_argument("--remove-source", action="store_true",
-                            help="Supprime le dossier 'deduplicated' après la copie.")
+    parser.add_argument(
+        "--resize",
+        nargs=2,
+        type=int,
+        metavar=("W", "H"),
+        help="Redimensionne les images (ex. --resize 224 224).",
+    )
+    parser.add_argument(
+        "--force-rgb", action="store_true", help="Convertit toutes les images en RGB."
+    )
+    parser.add_argument(
+        "--remove-source",
+        action="store_true",
+        help="Supprime le dossier 'deduplicated' après la copie.",
+    )
     args = parser.parse_args()
 
     filter_corrupted_images()
-    
+
     deduplicate_images()
 
     if args.remove_source:

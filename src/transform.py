@@ -30,35 +30,38 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 # --------------------------------------------------------------------------- #
 # Transformations pour les images d'entraînement
 # --------------------------------------------------------------------------- #
-train_pipeline = transforms.Compose([
-    transforms.Resize(IMAGE_SIZE),
-
-    # --- Data augmentation (aléatoire, différente à chaque époque) ---
-    transforms.RandomHorizontalFlip(p=0.5),
-    transforms.RandomRotation(degrees=10),
-    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
-
-    transforms.ToTensor(),
-
-    transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
-])
+train_pipeline = transforms.Compose(
+    [
+        transforms.Resize(IMAGE_SIZE),
+        # --- Data augmentation (aléatoire, différente à chaque époque) ---
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomRotation(degrees=10),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+    ]
+)
 
 
 # --------------------------------------------------------------------------- #
 # Transformations pour la validation
 # --------------------------------------------------------------------------- #
-valid_pipeline = transforms.Compose([
-    transforms.Resize(IMAGE_SIZE),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
-])
+valid_pipeline = transforms.Compose(
+    [
+        transforms.Resize(IMAGE_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+    ]
+)
 
 
 # --------------------------------------------------------------------------- #
 # Transformations pour le test
 # --------------------------------------------------------------------------- #
-test_pipeline = transforms.Compose([
-    transforms.Resize(IMAGE_SIZE),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
-])
+test_pipeline = transforms.Compose(
+    [
+        transforms.Resize(IMAGE_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+    ]
+)
